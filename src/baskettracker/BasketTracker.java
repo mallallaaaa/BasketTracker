@@ -30,7 +30,7 @@ public class BasketTracker {
 
         while (true) {
             System.out.println("\n=== BASKET TRACKER ===");
-            System.out.println("1. Aggiungi allenamento (1h 30m)");
+            System.out.println("1. Aggiungi allenamento (durata personalizzabile)");
             System.out.println("2. Aggiungi partita");
             System.out.println("3. Riepilogo di un mese");
             System.out.println("4. Riepilogo di tutti i mesi");
@@ -54,14 +54,9 @@ public class BasketTracker {
             return;
         }
 
-        Integer minuti;
-        if(tipo.equals("A")){
-            minuti = 90;
-        } else {
-            minuti = leggiDurataPartita();
-            if (minuti == null) {
-                return;
-            }
+        Integer minuti = leggiDurata(tipo);
+        if (minuti == null) {
+            return;
         }
 
         // Warn if a match is not scheduled on a weekend.
@@ -108,45 +103,46 @@ public class BasketTracker {
     }
 
 
-    // Reads the duration of a match and converts it into minutes.
-    private static Integer leggiDurataPartita() {
+    // Reads a duration in minutes or hours:minutes. Null cancels the activity.
+    private static Integer leggiDurata(String tipo) {
+        boolean allenamento = tipo.equals("A");
+        String descrizione = allenamento ? "allenamento" : "partita";
 
-        // Keep asking until the user enters a valid duration.
         while (true) {
-            System.out.print("Durata partita (ore:minuti, es. 2:15, 0 = torna al menu): ");
+            System.out.print("Durata " + descrizione + " (minuti o ore:minuti, es. 75 o 1:15"
+                    + (allenamento ? ", Invio = 90 minuti" : "")
+                    + ", 0 = torna al menu): ");
             String durata = INPUT.nextLine().trim();
             if (durata.equals("0")) {
                 return null;
             }
+            if (allenamento && durata.isEmpty()) {
+                return 90;
+            }
 
-            // Check if the input matches the hours:minutes format.
-            // \\d+ means one or more digits (hours).
-            // [0-5]\\d means minutes between 00 and 59.
-            if (durata.matches("\\d+:[0-5]\\d")) {
-
-                // Split the input into hours and minutes.
-                String[] parti = durata.split(":");
-
-                try {
-                    // Convert hours and minutes into integers.
-                    // Multiply hours by 60 and add the remaining minutes.
-                    int minuti = Math.addExact(
+            try {
+                int minuti;
+                if (durata.matches("\\d+")) {
+                    minuti = Integer.parseInt(durata);
+                } else if (durata.matches("\\d+:[0-5]\\d")) {
+                    String[] parti = durata.split(":");
+                    minuti = Math.addExact(
                             Math.multiplyExact(Integer.parseInt(parti[0]), 60),
                             Integer.parseInt(parti[1])
                     );
-
-                    // Return the duration only if it is positive.
-                    if (minuti > 0) {
-                        return minuti;
-                    }
-
-                } catch (ArithmeticException ignored) {
-                    // Handle durations that are too large.
+                } else {
+                    System.out.println("Durata non valida. Esempi: 75, 90, 1:30, 2:15");
+                    continue;
                 }
+
+                if (minuti > 0) {
+                    return minuti;
+                }
+            } catch (NumberFormatException | ArithmeticException ignored) {
+                // Reject durations that exceed the supported integer range.
             }
 
-            // Display an error message and ask for the duration again.
-            System.out.println("Durata non valida. Esempi: 1:30, 2:00, 2:45");
+            System.out.println("Durata non valida. Inserisci una durata positiva, es. 75 o 1:15.");
         }
     }
 
