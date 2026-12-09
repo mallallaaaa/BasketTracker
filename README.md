@@ -26,5 +26,6 @@ java -cp out baskettracker.BasketTracker
 
 Per allenamenti e partite puoi inserire una durata in minuti (es. `75`) oppure in ore:minuti (es. `1:15`). Per gli allenamenti, premi solo Invio per usare la durata abituale di 90 minuti.
 Durante l'inserimento di data, durata o mese, digita `0` per tornare al menu senza salvare l'attività in corso. Nel menu principale, `0` chiude il programma.
+Il riepilogo di tutti i mesi mostra anche un totale generale delle ore di allenamenti e partite, sommando tutti i mesi e tutti gli anni registrati.
 
 I dati vengono salvati nel file `.basket-tracker.csv` nella cartella utente. La riorganizzazione del codice mantiene lo stesso archivio e il formato esistente.

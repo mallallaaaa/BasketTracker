@@ -83,6 +83,7 @@ public class Riepilogo {
         // Store monthly totals in chronological order using a TreeMap.
         // Key: YearMonth, Value: Totali.
         Map<YearMonth, Totali> mesi = new TreeMap<>();
+        Totali totaleGenerale = new Totali();
 
         // Iterate through all recorded activities.
         for (Attivita a : attivita) {
@@ -103,6 +104,7 @@ public class Riepilogo {
 
             // Update the totals with the current activity.
             totali.aggiungi(a);
+            totaleGenerale.aggiungi(a);
         }
 
         // Check if there are no recorded activities.
@@ -120,6 +122,9 @@ public class Riepilogo {
             // Print the statistics associated with the current month.
             stampaTotali(voce.getValue());
         }
+
+        System.out.println("\n--- TOTALE DI TUTTI I MESI ---");
+        stampaTotali(totaleGenerale);
     }
 
     // Prints the number of training sessions, matches and total hours.
